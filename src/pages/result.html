@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Presentation Maker - Result</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-2xl p-6 bg-white rounded-lg shadow-md text-center">
+        <!-- Success Message -->
+        <h1 class="text-2xl font-semibold text-green-600 mb-4">
+            🎉 Presentation Generated Successfully!
+        </h1>
+        <p class="text-gray-600 mb-6">Your AI-powered presentation is ready to download.</p>
+
+        <!-- Summary of Selected Inputs -->
+        <div class="text-left bg-gray-100 p-4 rounded-lg mb-6">
+            <p class="mb-2"><strong>📌 Topic:</strong> <span id="summaryTopic">Not specified</span></p>
+            <p class="mb-2"><strong>📑 Slides:</strong> <span id="summarySlides">Default (8-12)</span></p>
+            <p class="mb-2"><strong>🎨 Theme:</strong> <span id="summaryTheme">No theme selected</span></p>
+            <p class="mb-2"><strong>📂 Category:</strong> <span id="summaryCategory">No category selected</span></p>
+        </div>
+
+        <!-- Download and Home Buttons -->
+        <div class="flex justify-center space-x-4">
+                <button id="generateBtn" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition"
+                    onclick="generatePPT()">
+                    <i class="fas fa-sync-alt mr-2"></i> Generate PPTX
+                </button>
+                <a id="downloadBtn" href="#" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 opacity-50 pointer-events-none"
+                    onclick="return !!this.dataset.href">
+                    <i class="fas fa-download mr-2"></i> Download PPTX
+                </a>
+                <button class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition"
+                    onclick="window.location.href='index.html'">
+                    <i class="fas fa-home mr-2"></i> Back to Home
+                </button>
+        </div>
+
+            <!-- Spinner / Buffering animation (hidden by default) -->
+            <div id="spinner" class="mt-6 hidden">
+                <div class="flex items-center justify-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <p class="text-gray-700">Generating slides and preparing your PPTX... this may take a moment.</p>
+                </div>
+            </div>
+
+            <!-- Link area to show download link after generation -->
+            <div id="downloadArea" class="mt-4 hidden">
+                <a id="downloadLink" href="#" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700">Download your PPTX</a>
+            </div>
+    </div>
+
+    <script>
+        // Load Selected Options from sessionStorage
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById("summaryTopic").textContent = sessionStorage.getItem("selectedTopic") || "Not specified";
+            document.getElementById("summarySlides").textContent = sessionStorage.getItem("selectedSlides") || "Default (8-12)";
+            document.getElementById("summaryTheme").textContent = sessionStorage.getItem("selectedTheme") || "No theme selected";
+            document.getElementById("summaryCategory").textContent = sessionStorage.getItem("selectedCategory") || "No category selected";
+        });
+
+        // Placeholder function for downloading PPTX (to be replaced with actual backend logic)
+            async function generatePPT() {
+                const spinner = document.getElementById('spinner');
+                const downloadArea = document.getElementById('downloadArea');
+                const downloadLink = document.getElementById('downloadLink');
+                const downloadBtn = document.getElementById('downloadBtn');
+                const generateBtn = document.getElementById('generateBtn');
+
+                // show spinner, disable generate button
+                spinner.classList.remove('hidden');
+                generateBtn.disabled = true;
+                downloadArea.classList.add('hidden');
+                // disable download link
+                downloadBtn.classList.add('opacity-50');
+                downloadBtn.classList.add('pointer-events-none');
+                downloadBtn.removeAttribute('data-href');
+
+                try {
+                    // Build a textual summary from sessionStorage and send it to the server
+                    const summaryTopic = sessionStorage.getItem('selectedTopic') || '';
+                    const summarySlides = sessionStorage.getItem('selectedSlides') || '';
+                    const summaryTheme = sessionStorage.getItem('selectedTheme') || '';
+                    const summaryCategory = sessionStorage.getItem('selectedCategory') || '';
+                    const assembled = `Topic: ${summaryTopic}\nSlides: ${summarySlides}\nTheme: ${summaryTheme}\nCategory: ${summaryCategory}`;
+
+                    const resp = await fetch('/generate-and-export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: assembled }) });
+                    if (!resp.ok) {
+                        const err = await resp.json().catch(()=>({ error: 'unknown' }));
+                        alert('Generation failed: ' + (err.error || resp.statusText));
+                        return;
+                    }
+
+                    const data = await resp.json();
+                    if (data.downloadLink) {
+                        // enable download button and set link
+                        downloadLink.href = data.downloadLink;
+                        downloadBtn.href = data.downloadLink;
+                        downloadBtn.setAttribute('data-href', data.downloadLink);
+                        downloadBtn.classList.remove('opacity-50');
+                        downloadBtn.classList.remove('pointer-events-none');
+                        downloadArea.classList.remove('hidden');
+                    } else {
+                        alert('No download link returned from server.');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('Error generating PPTX. See console.');
+                } finally {
+                    spinner.classList.add('hidden');
+                    generateBtn.disabled = false;
+                }
+            }
+    </script>
+
+</body>
+</html>
