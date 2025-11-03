@@ -1,0 +1,76 @@
+# Smart Presentation Generator - Dependencies
+
+## Frontend Dependencies (client/package.json)
+
+### Core Dependencies
+- react@^18.0.0
+- react-dom@^18.0.0
+- react-router-dom@^6.0.0
+- react-scripts@5.0.1
+
+### PowerPoint Generation
+- pptxgenjs@^3.12.0
+
+### Testing
+- @testing-library/react@^13.0.0
+- @testing-library/jest-dom@^5.16.5
+- @testing-library/user-event@^13.5.0
+
+### Other
+- web-vitals@^2.1.4
+
+## API Requirements
+
+### Google Gemini API
+- Model: gemini-2.5-flash
+- Endpoint: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+- Authentication: Bearer Token
+
+## Node.js Version
+
+- Node.js: >=14.0.0
+- npm: >=6.0.0
+
+## Installation Commands
+
+```bash
+# Install all dependencies
+cd client
+npm install
+
+# Or with specific versions
+npm install react@^18.0.0 react-dom@^18.0.0 react-router-dom@^6.0.0
+npm install pptxgenjs@^3.12.0
+npm install @testing-library/react@^13.0.0
+```
+
+## Development Dependencies
+
+```bash
+# ESLint and related plugins (already in react-scripts)
+# Webpack and related loaders (already in react-scripts)
+# Babel presets (already in react-scripts)
+```
+
+## Environment Variables Required
+
+```env
+REACT_APP_GEMINI_API_KEY=your_api_key_here
+REACT_APP_GEMINI_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+REACT_APP_GEMINI_MODEL=gemini-2.5-flash
+```
+
+## Browser Requirements
+
+- Modern browsers with ES6+ support
+- Chrome 90+
+- Firefox 88+
+- Safari 14+
+- Edge 90+
+
+## Notes
+
+- This is a React-only project (frontend)
+- No backend server required for basic functionality
+- API calls are made directly from the browser
+- For production: Consider adding a backend API server
